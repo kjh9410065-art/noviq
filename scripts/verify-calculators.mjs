@@ -6,7 +6,11 @@ import assert from 'node:assert/strict';
 const root='public';
 const registry=JSON.parse(fs.readFileSync(root+'/calculators.json','utf8'));
 const active=registry.calculators.filter(c=>c.status==='active');
-assert.equal(active.length,40,'Expected 40 active calculators');
+assert.equal(active.length,41,'Expected 41 active calculators including seller-profit');
+assert.ok(active.some(c=>c.id==='seller-profit'), 'Seller profit calculator must be registered');
+const sellerProfit=fs.readFileSync(root+'/seller-profit.html','utf8');
+assert.match(sellerProfit,/expectedRevenue=v\.price\*survival/, 'Seller-profit expected revenue model missing');
+assert.match(sellerProfit,/denom=survival\*\(1-fee\)/, 'Seller-profit break-even formula missing');
 assert.equal(new Set(active.map(c=>c.id)).size,active.length,'Duplicate calculator ID');
 assert.equal(new Set(active.map(c=>c.url)).size,active.length,'Duplicate calculator URL');
 const expected={
