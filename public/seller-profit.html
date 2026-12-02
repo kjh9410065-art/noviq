@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>온라인 판매자 순수익·광고 ROAS 계산기 | NOVIQ</title>
+<meta name="description" content="판매가, 원가, 수수료, 배송비, 광고비, 반품 손실을 반영한 주문당 예상 순이익과 손익분기 판매가, 광고 ROAS를 계산하세요.">
+<link rel="canonical" href="https://noviq.tcflick.com/seller-profit"><link rel="icon" href="/favicon.svg">
+<style>
+:root{color-scheme:light;--bg:#f5f7fb;--card:#fff;--text:#161f30;--sub:#586477;--border:#dce3ef;--accent:#2563eb;--wash:#eff6ff;--green:#047857;--red:#b42318}
+html.dark{color-scheme:dark;--bg:#0f1115;--card:#1a1f29;--text:#f2f5fa;--sub:#aeb9cb;--border:#303b4c;--accent:#80acff;--wash:#172a48;--green:#6ee7b7;--red:#ff9898}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Pretendard,"Noto Sans KR",Arial,sans-serif;line-height:1.65}
+.wrap{max-width:1050px;margin:0 auto;padding:20px 18px 75px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:40px}
+a{color:var(--accent);text-decoration:none}.brand{font-size:20px;font-weight:900}
+button{font:inherit;cursor:pointer}header button,.controls button{border:1px solid var(--border);border-radius:10px;padding:9px 14px;background:var(--card);color:var(--text)}
+h1{font-size:clamp(28px,5vw,43px);letter-spacing:-1.4px;line-height:1.23;margin:0 0 12px}
+.lead{color:var(--sub);max-width:780px;margin:0 0 28px}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px}
+.panel h2{font-size:19px;margin:0 0 16px}.panel h3{font-size:15px;margin:20px 0 8px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+label{display:block;color:var(--text);font-size:13px;font-weight:750}
+label span{display:block;font-size:12px;font-weight:400;color:var(--sub);line-height:1.4;margin-top:4px}
+input[type=number]{display:block;width:100%;margin-top:7px;border-radius:10px;background:var(--bg);color:var(--text);border:1px solid var(--border);padding:11px;font-size:16px;font-variant-numeric:tabular-nums}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.controls .primary{background:#2563eb;color:#fff;border-color:#2563eb;font-weight:750}
+.note{background:var(--wash);padding:12px 14px;border-radius:12px;font-size:12px;color:var(--sub);margin-top:18px}
+#errors{color:var(--red);font-size:13px;font-weight:700;min-height:24px}
+.big{border-radius:16px;background:var(--wash);padding:20px;margin-bottom:15px}
+.big .k{font-size:13px;color:var(--sub);font-weight:700}.big strong{display:block;font-size:clamp(27px,4vw,38px);font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{border:1px solid var(--border);border-radius:13px;padding:13px;min-width:0}.metric span{display:block;color:var(--sub);font-size:12px}.metric strong{display:block;font-size:17px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:13px}td{padding:10px 3px;border-bottom:1px solid var(--border)}td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.positive{color:var(--green)}.negative{color:var(--red)}
+.footer{margin-top:28px;font-size:13px;color:var(--sub)}
+@media(max-width:750px){.layout{grid-template-columns:1fr}.panel{padding:20px}}
+@media(max-width:450px){.fields{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.metric strong{font-size:15px}}
+</style></head><body><main class="wrap">
+<header><a class="brand" href="/">NOVIQ · 노빅</a><button type="button" id="theme">다크모드</button></header>
+<h1>온라인 판매자 순수익 계산기</h1>
+<p class="lead">상품 한 건을 판매할 때 원가·플랫폼 수수료·배송비·광고비와 예상 반품 손실을 반영합니다. 손익분기 판매가와 광고 성과를 함께 비교할 수 있습니다.</p>
+<div class="layout">
+<section class="panel" aria-labelledby="input-title">
+<h2 id="input-title">판매 조건 입력</h2>
+<form id="calc-form">
+<div class="fields">
+<label>판매가 (원)<input id="price" type="number" min="0" step="any" value="30000" required></label>
+<label>매입 원가 (원)<input id="cost" type="number" min="0" step="any" value="12000" required></label>
+<label>플랫폼 수수료 (%)<input id="platform" type="number" min="0" max="100" step="any" value="10" required></label>
+<label>결제 수수료 (%)<input id="payment" type="number" min="0" max="100" step="any" value="3" required></label>
+<label>판매자 부담 배송비 (원)<input id="shipping" type="number" min="0" step="any" value="3000" required></label>
+<label>포장·기타 변동비 (원)<input id="packing" type="number" min="0" step="any" value="500" required></label>
+<label>주문당 광고비 (원)<input id="ads" type="number" min="0" step="any" value="2500" required><span>광고비 총액 ÷ 유입된 전체 주문 건수</span></label>
+<label>예상 반품률 (%)<input id="returns" type="number" min="0" max="100" step="any" value="5" required></label>
+<label>반품 건당 추가 손실 (원)<input id="returnLoss" type="number" min="0" step="any" value="3500" required><span>회수비·폐기 손실 등 별도 추가 비용</span></label>
+<label>목표 주문당 순이익 (원)<input id="target" type="number" min="0" step="any" value="8000" required></label>
+</div>
+<div class="controls"><button class="primary" type="submit">수익 계산하기</button><button id="reset" type="button">기본값 복원</button><button id="copy" type="button">결과 복사</button></div>
+<p id="errors" role="alert" aria-live="polite"></p>
+</form>
+<div class="note">계산 모델: 반품되지 않은 주문에서만 매출·플랫폼 수수료·결제 수수료가 발생하며, 매입 원가·배송비·포장비·광고비는 모든 주문에 발생한다고 가정합니다. 반품 건당 추가 손실은 별도로 더합니다. 환불 수수료·재판매 가능한 재고·무료배송 분담·부가세·소득세·고정비는 반영하지 않습니다.</div>
+</section>
+<section class="panel" aria-labelledby="result-title">
+<h2 id="result-title">주문당 예상 결과</h2>
+<div class="big"><span class="k">예상 순이익 (주문 1건 기준)</span><strong id="profit" aria-live="polite">—</strong><span id="profit-note" class="k">조건을 입력해 계산하세요</span></div>
+<div class="metrics">
+<div class="metric"><span>기대 순이익률</span><strong id="margin">—</strong></div>
+<div class="metric"><span>손익분기 판매가</span><strong id="breakEven">—</strong></div>
+<div class="metric"><span>목표 순이익 달성 판매가</span><strong id="targetPrice">—</strong></div>
+<div class="metric"><span>현재 광고 ROAS</span><strong id="roas">—</strong></div>
+<div class="metric"><span>광고비 제외 공헌이익</span><strong id="beforeAds">—</strong></div>
+<div class="metric"><span>적자 방지 광고 ROAS</span><strong id="breakEvenRoas">—</strong></div>
+</div>
+<h3>금액 구성</h3><table aria-label="주문당 기대 수익 내역"><tbody>
+<tr><td>환불을 고려한 기대 매출</td><td id="rev">—</td></tr>
+<tr><td>매입·배송·포장</td><td id="fixedCost">—</td></tr>
+<tr><td>판매·결제 수수료</td><td id="fees">—</td></tr>
+<tr><td>기대 반품 추가 손실</td><td id="returnExpected">—</td></tr>
+<tr><td>광고비</td><td id="adCost">—</td></tr>
+</tbody></table>
+<p class="note">ROAS = 기대 매출 ÷ 주문당 광고비 × 100%. 광고비가 0이면 ROAS 대신 '해당 없음'으로 표시합니다. 실제 플랫폼 과금 기준이나 주문 처리 방식은 다를 수 있습니다.</p>
+</section>
+</div>
+<p class="footer">본 계산기는 사용자가 입력한 가정에 따른 참고용 도구입니다. 실제 손익과 세금·정산 금액은 판매 플랫폼의 계약·정산 정책 및 세무 처리에 따라 달라질 수 있습니다. <a href="/sales-margin">기본 판매 마진 계산기</a> · <a href="/">계산기 전체 보기</a></p>
+</main>
+<script>
+'use strict';
+const ids=['price','cost','platform','payment','shipping','packing','ads','returns','returnLoss','target'];
+const $=id=>document.getElementById(id);
+const won=n=>Number.isFinite(n)?new Intl.NumberFormat('ko-KR',{maximumFractionDigits:0}).format(Math.round(n))+'원':'계산 불가';
+const pct=n=>Number.isFinite(n)?n.toFixed(1)+'%':'계산 불가';
+const restore=()=>{const d={price:30000,cost:12000,platform:10,payment:3,shipping:3000,packing:500,ads:2500,returns:5,returnLoss:3500,target:8000};for(const [k,v] of Object.entries(d))$(k).value=v;calculate()};
+function calculate(){
+ const v={};for(const id of ids){const raw=$(id).value.trim();v[id]=Number(raw);if(!raw||!Number.isFinite(v[id])||v[id]<0){$('errors').textContent='모든 항목에 0 이상의 유효한 숫자를 입력하세요.';return}}
+ if(v.platform>100||v.payment>100||v.returns>100||v.platform+v.payment>=100){$('errors').textContent='수수료·반품률은 0~100%이며 수수료 합계는 100% 미만이어야 합니다.';return}
+ $('errors').textContent='';
+ const survival=1-v.returns/100,fee=(v.platform+v.payment)/100;
+ const expectedRevenue=v.price*survival,fees=expectedRevenue*fee;
+ const base=v.cost+v.shipping+v.packing,returnsLoss=v.returnLoss*v.returns/100;
+ const beforeAds=expectedRevenue-fees-base-returnsLoss;
+ const profit=beforeAds-v.ads;
+ const denom=survival*(1-fee);
+ $('profit').textContent=won(profit);$('profit').className=profit<0?'negative':'positive';
+ $('profit-note').textContent=profit<0?'현재 조건에서 주문당 적자가 예상됩니다.':'주문 전체의 평균을 기준으로 계산한 기대값입니다.';
+ $('margin').textContent=pct(expectedRevenue>0?profit/expectedRevenue*100:NaN);
+ $('breakEven').textContent=denom>0?won((base+returnsLoss+v.ads)/denom):'산출 불가';
+ $('targetPrice').textContent=denom>0?won((base+returnsLoss+v.ads+v.target)/denom):'산출 불가';
+ $('roas').textContent=v.ads>0?pct(expectedRevenue/v.ads*100):'광고비 없음';
+ $('beforeAds').textContent=won(beforeAds);
+ $('breakEvenRoas').textContent=beforeAds>0?pct(expectedRevenue/beforeAds*100):'산출 불가';
+ $('rev').textContent=won(expectedRevenue);$('fixedCost').textContent='− '+won(base);$('fees').textContent='− '+won(fees);$('returnExpected').textContent='− '+won(returnsLoss);$('adCost').textContent='− '+won(v.ads);
+}
+$('calc-form').addEventListener('submit',e=>{e.preventDefault();calculate()});
+$('reset').addEventListener('click',restore);
+$('copy').addEventListener('click',async()=>{calculate();if($('errors').textContent)return;const value=['NOVIQ 온라인 판매자 수익 분석','예상 순이익: '+$('profit').textContent,'순이익률: '+$('margin').textContent,'손익분기 판매가: '+$('breakEven').textContent,'목표 순이익 판매가: '+$('targetPrice').textContent,'광고 ROAS: '+$('roas').textContent].join('\n');try{await navigator.clipboard.writeText(value);$('copy').textContent='복사 완료';setTimeout(()=>$('copy').textContent='결과 복사',2000)}catch{$('errors').textContent='복사 권한을 확인해주세요.'}});
+const root=document.documentElement,btn=$('theme'),saved=localStorage.getItem('flick-theme');
+if(saved==='dark'||(!saved&&matchMedia('(prefers-color-scheme: dark)').matches))root.classList.add('dark');
+function themeLabel(){btn.textContent=root.classList.contains('dark')?'라이트모드':'다크모드'}themeLabel();
+btn.addEventListener('click',()=>{root.classList.toggle('dark');localStorage.setItem('flick-theme',root.classList.contains('dark')?'dark':'light');themeLabel()});
+calculate();
+</script>
+<script src="/favorites.js"></script>
+</body></html>
