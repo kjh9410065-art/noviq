@@ -250,6 +250,14 @@
       "status": "active"
     },
     {
+      "id": "seller-profit",
+      "name": "온라인 판매자 순수익 계산기",
+      "url": "/seller-profit.html",
+      "category": "세금·사업",
+      "description": "수수료·배송비·광고비·반품 손실을 반영한 순이익과 손익분기 판매가를 계산합니다.",
+      "status": "active"
+    },
+    {
       "id": "break-even",
       "name": "손익분기점 계산기",
       "url": "/break-even.html",
